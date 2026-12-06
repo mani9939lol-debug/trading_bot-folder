@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 
 from fastapi import FastAPI
 
+from backtest import run_pending
 from bot import DB, Bot
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -29,9 +30,21 @@ def run_forever():
         time.sleep(TICK_SECONDS)
 
 
+def run_backtests():
+    """Separate thread so a long strategy test never delays the trading loop."""
+    while True:
+        try:
+            busy = run_pending(db, bot.exchange)
+        except Exception:
+            logging.exception("backtest loop failed")
+            busy = False
+        time.sleep(1 if busy else 10)
+
+
 @asynccontextmanager
 async def lifespan(app):
     threading.Thread(target=run_forever, daemon=True).start()
+    threading.Thread(target=run_backtests, daemon=True).start()
     yield
 
 
