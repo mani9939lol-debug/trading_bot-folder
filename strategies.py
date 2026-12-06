@@ -131,15 +131,27 @@ STRATEGIES = {
 }
 
 
-def run_all(candles, enabled=None):
+# Forex moves far less than crypto, so the percentage thresholds are scaled down.
+PROFILES = {
+    "crypto": {},
+    "forex": {
+        "dip_buyer": {"drop_pct": 0.5, "rise_pct": 0.5},
+        "ma_cross": {"margin": 0.0002},
+        "key_levels": {"tol": 0.0012},
+    },
+}
+
+
+def run_all(candles, enabled=None, profile="crypto"):
     """Return {strategy_name: vote} for every enabled strategy."""
     enabled = enabled or {}
+    params = PROFILES.get(profile, {})
     votes = {}
     for name, fn in STRATEGIES.items():
         if not enabled.get(name, True):
             continue
         try:
-            votes[name] = fn(candles)
+            votes[name] = fn(candles, **params.get(name, {}))
         except Exception:
             votes[name] = HOLD
     return votes
