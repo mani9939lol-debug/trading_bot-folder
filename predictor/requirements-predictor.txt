@@ -1,0 +1,10 @@
+requests
+numpy
+pandas
+ccxt
+chronos-forecasting
+timesfm[torch]
+einops
+huggingface_hub
+safetensors
+tqdm
